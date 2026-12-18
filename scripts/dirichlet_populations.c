@@ -133,9 +133,21 @@ static int cmp_frac(unsigned __int128 P1, unsigned __int128 Q1,
 static uint64_t path_x[PATH_MAX];
 static uint32_t path_d[PATH_MAX];
 
-/* Returns tau(n); sets *q_out to the absolute phase. Aborts on overflow. */
+static unsigned ctz128(unsigned __int128 x) {
+    uint64_t lo = (uint64_t)x;
+    if (lo) return __builtin_ctzll(lo);
+    return 64 + __builtin_ctzll((uint64_t)(x >> 64));
+}
+
+/* Trajectory values use unsigned __int128: the least integer whose
+   Collatz trajectory exceeds 2^64 - 1 is n = 12327829503 (peak
+   20722398914405051728, tau = 541), so 64-bit arithmetic first becomes
+   insufficient inside the 20-billion range. 128 bits covers every
+   excursion in the ranges computed here by an enormous margin; a
+   defensive guard at 2^120 aborts rather than wrap. */
+/* Returns tau(n); sets *q_out to the absolute phase. */
 static uint32_t trajectory(uint64_t n, int *q_out, int fast) {
-    uint64_t x = n;
+    unsigned __int128 x = n;
     uint32_t d = 0;
     int plen = 0;
     uint32_t tau_hit = 0;
@@ -146,27 +158,26 @@ static uint32_t trajectory(uint64_t n, int *q_out, int fast) {
         if (x == 2) { p_hit = 2; break; }
         if (x & 1) {
             if (cache && x < cache_lim) {
-                uint16_t e = cache[x >> 1];
+                uint64_t x64 = (uint64_t)x;
+                uint16_t e = cache[x64 >> 1];
                 if (e != CACHE_UNKNOWN) {
                     tau_hit = e >> 2;
                     p_hit = e & 3;
                     break;
                 }
-                if (plen < PATH_MAX) { path_x[plen] = x; path_d[plen] = d; plen++; }
+                if (plen < PATH_MAX) { path_x[plen] = x64; path_d[plen] = d; plen++; }
             }
-            if (x > (UINT64_MAX - 1) / 3) {
-                fprintf(stderr, "OVERFLOW at n=%llu x=%llu\n",
-                        (unsigned long long)n, (unsigned long long)x);
+            if (x > (((unsigned __int128)1 << 120) - 1) / 3) {
+                fprintf(stderr, "OVERFLOW (128-bit guard) at n=%llu\n",
+                        (unsigned long long)n);
                 exit(3);
             }
             x = 3 * x + 1;
             d++;
             if (!fast) continue;
-            /* fused: the result is even; fall through to stripping */
-            if (x == 4) { p_hit = 1; tau_hit = 0; d += 0; break; }
-            /* strip below */
+            /* fused: the result is even; strip its factors of two */
             {
-                unsigned sh = __builtin_ctzll(x);
+                unsigned sh = ctz128(x);
                 if ((x >> sh) == 1) sh -= 2;      /* power of two: stop at 4 */
                 x >>= sh;
                 d += sh;
@@ -174,7 +185,7 @@ static uint32_t trajectory(uint64_t n, int *q_out, int fast) {
             continue;
         } else {
             if (fast) {
-                unsigned sh = __builtin_ctzll(x);
+                unsigned sh = ctz128(x);
                 if ((x >> sh) == 1) sh -= 2;      /* power of two: stop at 4 */
                 x >>= sh;
                 d += sh;
