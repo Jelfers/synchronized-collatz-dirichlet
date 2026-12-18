@@ -21,7 +21,7 @@ where `A, B, C` are the signed terminal populations and `A + B + C = 0`.
   obtained through a ChatGPT thread, with strengthenings and corrections.
 - `data/` — numerical dataset through ten million integers:
   `per_integer_10m.csv.gz` (steps to the cycle and cycle value reached, for
-  every `n ≤ 10^7`) and `checkpoints.txt` (signed terminal populations at
+  every `n ≤ 10^7`), `checkpoints_10b.txt` (1000 block checkpoints of the verified 10^10 server run), and `checkpoints.txt` (signed terminal populations at
   decade checkpoints; `A + B + C = 0` at every checkpoint).
 - `scripts/` — reproducible computation: `terminal_populations.c` (dataset)
   and `make_figures.py` (figures).
