@@ -20,6 +20,6 @@ Four new files, all in the namespace `SynchronizedCollatz`:
 
 ## Disclosure
 
-The numerical calculations behind the manuscript were run by ChatGPT (OpenAI) from the logic the author gave it, and ChatGPT interpreted those results. Muse (Meta) independently reproduced those calculations, extended them to 2×10¹⁰, and produced the Lean code in this PR with substantial AI assistance, disclosed in each file's header. The framework, the direction, and the description above are the author's own.
+The numerical calculations behind the manuscript were run by ChatGPT (OpenAI) from the logic the author gave it, and ChatGPT interpreted those results. Muse (Meta) independently reproduced those calculations, extended them to 5×10¹⁰, and produced the Lean code in this PR with substantial AI assistance, disclosed in each file's header. The framework, the direction, and the description above are the author's own.
 
-The manuscript, an independent verification report, and computation datasets through 2×10¹⁰ are in the standalone repository: https://github.com/Jelfers/synchronized-collatz-dirichlet
+The manuscript, an independent verification report, and computation datasets through 5×10¹⁰ are in the standalone repository: https://github.com/Jelfers/synchronized-collatz-dirichlet
